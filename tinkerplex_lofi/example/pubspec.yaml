@@ -1,0 +1,15 @@
+name: tinkerplex_lofi_example
+description: Plays tinkerplex_lofi with its main controls
+publish_to: none
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tinkerplex_lofi:
+    path: ../
+
+flutter:
+  uses-material-design: true
