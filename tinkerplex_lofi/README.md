@@ -60,4 +60,5 @@ its recordings are used. The piano and drums are CC0 recordings by Versilian Stu
 
 - Swing is audible. LoFi Engine sets it, but its note callbacks ignore the swung time.
 - Different piano and drum recordings, with three takes of each drum.
+- Drums are filtered lower and the snare and hat are softer, for a calmer sound.
 - No rain, city or other ambience tracks.

@@ -56,8 +56,12 @@ class LofiRenderer {
 
   late final double _rate = bank.sampleRate.toDouble();
   late final _pianoL = LowPass(_rate, 1000), _pianoR = LowPass(_rate, 1000);
-  late final _snareL = LowPass(_rate, 6000), _snareR = LowPass(_rate, 6000);
-  late final _hatL = LowPass(_rate, 2400), _hatR = LowPass(_rate, 2400);
+
+  // These recordings are brighter than the original's, so they are filtered
+  // lower: the kick is a soft thump without a knock, the snare a muted tap.
+  late final _kickL = LowPass(_rate, 200), _kickR = LowPass(_rate, 200);
+  late final _snareL = LowPass(_rate, 900), _snareR = LowPass(_rate, 900);
+  late final _hatL = LowPass(_rate, 1200), _hatR = LowPass(_rate, 1200);
   late final _masterL = LowPass(_rate, _openHz);
   late final _masterR = LowPass(_rate, _openHz);
   late final _compressor = Compressor(_rate);
@@ -103,7 +107,8 @@ class LofiRenderer {
     _step++;
   }
 
-  // Levels below copy the balance between instruments in LoFi Engine.
+  // Levels below follow the balance between instruments in LoFi Engine, with
+  // the snare and hat a little softer.
 
   void _addPiano(NoteEvent event, int delay) {
     final source = bank.nearestPiano(event.midi);
@@ -125,7 +130,7 @@ class LofiRenderer {
   void _addDrum(Instrument drum, int delay) {
     final (takes, level, pan) = switch (drum) {
       Instrument.kick => (bank.kick, 0.85, 0.0),
-      Instrument.snare => (bank.snare, 0.75, -0.08),
+      Instrument.snare => (bank.snare, 0.6, -0.08),
       _ => (bank.hat, 0.11, 0.2),
     };
     final gain = _drumGain * level * (0.8 + _random.nextDouble() * 0.2);
@@ -146,15 +151,14 @@ class LofiRenderer {
         .removeWhere((v) => v.envelope <= 0 || v.position >= v.data.length - 1);
 
     _updateSweep();
-    final kickL = _bus[2], kickR = _bus[3];
     for (var i = 0; i < n; i++) {
       var l = _pianoL.process(_bus[0][i]) +
-          kickL[i] +
+          _kickL.process(_bus[2][i]) +
           _snareL.process(_bus[4][i]) +
           _hatL.process(_bus[6][i]) +
           _noiseL.next() * _noiseGain;
       var r = _pianoR.process(_bus[1][i]) +
-          kickR[i] +
+          _kickR.process(_bus[3][i]) +
           _snareR.process(_bus[5][i]) +
           _hatR.process(_bus[7][i]) +
           _noiseR.next() * _noiseGain;
